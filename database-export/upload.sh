@@ -24,6 +24,9 @@ export RCLONE_S3_REGION="${AWS_REGION:-${AWS_DEFAULT_REGION:-us-east-1}}"
 export RCLONE_S3_FORCE_PATH_STYLE="${AWS_USE_PATH_STYLE_ENDPOINT:-true}"
 # A bucket key is usually not allowed to create buckets, and must not need to.
 export RCLONE_S3_NO_CHECK_BUCKET=true
+# With the default of 10, an endpoint that refuses connections takes longer than
+# the 10 minutes a release command gets, which hides the real reason.
+export RCLONE_LOW_LEVEL_RETRIES=3
 
 name="database-$(date -u +%Y%m%dT%H%M%SZ).dump"
 file="/tmp/$name"

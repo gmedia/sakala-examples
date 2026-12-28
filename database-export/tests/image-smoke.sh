@@ -232,6 +232,11 @@ grep -q 'bucket belum diatur' "$WORK/nobucket.log" || fail "no hint about the bu
 if one_off "${BUCKET_ENV[@]}" "$IMAGE" ./upload.sh >"$WORK/nodb.log" 2>&1; then fail "no database"; fi
 grep -q 'database belum dipasang' "$WORK/nodb.log" || fail "no hint about the database"
 ok "plain HTTP, no bucket, and no database are refused"
+started=$SECONDS
+if one_off "${DATABASE_ENV[@]}" "${BUCKET_ENV[@]}" -e AWS_ENDPOINT_URL_S3=https://127.0.0.1:9 "$IMAGE" ./upload.sh >"$WORK/refused.log" 2>&1; then fail "uploaded to a closed port"; fi
+grep -q 'connection refused' "$WORK/refused.log" || fail "no reason for the closed port"
+[ $((SECONDS - started)) -lt 120 ] || fail "a closed port took $((SECONDS - started)) s"
+ok "a closed port fails after $((SECONDS - started)) s, with the reason"
 
 echo "== a locked database"
 sql -d postgres -c "ALTER ROLE $ROLE NOLOGIN"
