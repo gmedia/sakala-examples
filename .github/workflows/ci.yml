@@ -226,3 +226,24 @@ jobs:
         # worker, and one-off commands from the same image; once with Valkey
         # and once with the database queue.
         run: tests/image-smoke.sh sakala-example-laravel-queue
+
+  database-export-image:
+    name: Database export image
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: database-export
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Lint scripts
+        run: shellcheck dump.sh upload.sh tests/image-smoke.sh
+
+      - name: Build image
+        run: docker build -t sakala-example-database-export .
+
+      - name: Dump, upload, and download like Sakala does
+        # PostgreSQL with Sakala's tenant rules, S3 storage, and an HTTPS proxy
+        # in containers. Includes a dump cut in the middle and wrong tokens.
+        run: tests/image-smoke.sh sakala-example-database-export

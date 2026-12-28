@@ -41,6 +41,15 @@ updates:
     groups:
       composer-minor-patch:
         update-types: ["minor", "patch"]
+  - package-ecosystem: "docker"
+    directory: "/database-export"
+    schedule:
+      interval: "monthly"
+      timezone: "Asia/Jakarta"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
